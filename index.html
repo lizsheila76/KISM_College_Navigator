@@ -4,62 +4,54 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>KISM Management System</title>
-    
-    <!-- Leaflet CSS (must load first) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    
-    <!-- Your custom CSS -->
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <header>
         <div class="header-content">
-            <h1>KISM Asset Management System</h1>
-            <p>Kenya Institute of Surveying and Mapping College Map</p>
+            <p>Welcome to Kenya Institute of Surveying and Mapping College Map</p>
         </div>
     </header>
     
-    <div class="main-container">
+    <div class="main-container">  <!-- ← ADD THIS OPENING TAG -->
         <div class="sidebar">
             <div class="search-section">
-                <h3>🔍 Search Asset</h3>
+                <h3> Search Asset</h3>
                 <div class="search-box">
-                    <input type="text" id="searchInput" placeholder="Enter ID (e.g., MH-001)">
-                    <button id="searchBtn">Go</button>
+                    <input type="text" id="searchInput" placeholder="Enter ID (e.g., LP1)">
+                    <button id="searchBtn"> Search </button>
                 </div>
             </div>
             
             <div class="filter-section">
-                <h3>📋 Filter by Type</h3>
+                <h3> Filter by Type</h3>
                 <div class="filter-buttons">
                     <button class="filter-btn active" data-filter="all">All Assets</button>
-                    <button class="filter-btn" data-filter="buildings">🏢 Buildings</button>
-                    <button class="filter-btn" data-filter="manholes">🔘 Manholes</button>
-                    <button class="filter-btn" data-filter="lampposts">💡 Lampposts</button>
-                    <button class="filter-btn" data-filter="benches">🪑 Benches</button>
+                    <button class="filter-btn" data-filter="buildings"> Buildings</button>
+                    <button class="filter-btn" data-filter="lampposts"> Lampposts</button>
+                    <button class="filter-btn" data-filter="benches"> Benches</button>
                 </div>
             </div>
             
             <div class="location-section">
-                <h3>📍 Location Tools</h3>
-                <button id="locateBtn" class="location-btn">📍 Show My Location</button>
-                <button id="resetViewBtn" class="location-btn">🗺️ Reset View</button>
+                <h3> Location Tools</h3>
+                <button id="locateBtn" class="location-btn"> Show My Location</button>
             </div>
-        </div>
+            
+            <div class="location-section">
+                <h3> Management</h3>
+                <button id="managementLoginBtn" class="location-btn" onclick="window.promptForManagementCode()">🔐 Management Login</button>
+                <button id="reportsDashboardBtn" class="location-btn" style="display:none;" onclick="window.openReportsDashboard()">📋 View Reports (0)</button>
+            </div>
+        </div>  <!-- ← sidebar closes here -->
         
-        <div id="map"></div>
-    </div>
-    
-    <div class="qr-footer">
-        <span>Scan to open on your phone</span>
-        <div id="qrCode"></div>
-    </div>
+        <div id="map"></div>  <!-- ← map INSIDE main-container -->
+        
+    </div> 
 
-    <!-- JavaScript libraries -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    
-    <!-- Your custom JavaScript -->
     <script src="script.js"></script>
 </body>
 </html>
