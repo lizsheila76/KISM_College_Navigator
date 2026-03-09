@@ -387,3 +387,128 @@ header {
     line-height: 1;
     text-align: center;
 }
+/* ========================================
+   MENU TOGGLE BUTTON - RIGHT SIDE
+   ======================================== */
+.menu-toggle {
+    position: fixed;
+    top: 70px;
+    right: 10px;
+    left: auto;
+    z-index: 2000;
+    background: #3498db;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    width: 40px;
+    height: 40px;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+}
+
+.menu-toggle:hover {
+    background: #2980b9;
+}
+
+/* Sidebar - right side */
+.sidebar {
+    position: fixed;
+    top: 60px;
+    right: 0;
+    left: auto;
+    width: 280px;
+    height: calc(100vh - 60px);
+    background: #f8f9fa;
+    border-left: 2px solid #ddd;
+    border-right: none;
+    padding: 20px;
+    overflow-y: auto;
+    z-index: 1500;
+    box-shadow: -2px 0 5px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+    transform: translateX(100%);  /* Hidden off-screen to the right */
+}
+
+.sidebar.open {
+    transform: translateX(0);  /* Slide in from right */
+}
+
+/* Sidebar header */
+.sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.sidebar-header h3 {
+    margin: 0;
+    color: #2c3e50;
+    font-size: 1.2rem;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: #7f8c8d;
+    padding: 5px;
+}
+
+.close-btn:hover {
+    color: #e74c3c;
+}
+
+/* Map adjustments */
+#map {
+    flex: 1;
+    height: 100%;
+    width: 100%;
+    z-index: 1;
+    transition: margin-right 0.3s ease;  /* Changed from margin-left */
+}
+
+/* When sidebar is open, map shifts left */
+.sidebar.open ~ #map {
+    margin-right: 280px;
+    margin-left: 0;
+    width: calc(100% - 280px);
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+    .sidebar {
+        width: 250px;
+    }
+    
+    .sidebar.open ~ #map {
+        margin-right: 250px;
+        margin-left: 0;
+        width: calc(100% - 250px);
+    }
+}
+
+@media (max-width: 480px) {
+    .sidebar {
+        width: 85%;
+        max-width: 300px;
+    }
+    
+    .sidebar.open ~ #map {
+        margin-right: 0;
+        margin-left: 0;
+        width: 100%;
+    }
+    
+    .sidebar {
+        box-shadow: -2px 0 10px rgba(0,0,0,0.3);
+    }
+}

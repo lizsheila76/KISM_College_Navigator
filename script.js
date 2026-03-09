@@ -14,21 +14,17 @@ document.addEventListener('DOMContentLoaded', function() {
         minZoom: 14
     });
     
-    // ESRI World Imagery base map
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
         attribution: 'Tiles © Esri — Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
         maxZoom: 21,
         minZoom: 14
     }).addTo(map);
     
-    // Force map to recalculate size after initialization
     setTimeout(() => {
         map.invalidateSize(true);
     }, 200);
     
-    // ========================================
     // 2. CUSTOM ICONS
-    // ========================================
     const icons = {
         lamppost: L.icon({
             iconUrl: 'images/lamppost.png',
@@ -47,25 +43,19 @@ document.addEventListener('DOMContentLoaded', function() {
         })
     };
     
-    // ========================================
     // 3. LAYER GROUPS
-    // ========================================
     const layers = {
         buildings: L.layerGroup().addTo(map),
         paths: L.layerGroup().addTo(map),
         lampposts: L.layerGroup().addTo(map),
         benches: L.layerGroup().addTo(map),
-        direction: L.layerGroup()  // Not added by default
+        direction: L.layerGroup()  
     };
     
-    // ========================================
     // 4. SEARCH INDEX
-    // ========================================
     const assetIndex = {};
     
-    // ========================================
     // 5. DATA - BUILDINGS
-    // ========================================
     const buildingData = [
         {
             name: "National Titling Centre",
@@ -188,9 +178,7 @@ document.addEventListener('DOMContentLoaded', function() {
         },
     ];
     
-    // ========================================
     // 6. DATA - FOOTPATHS
-    // ========================================
     const pathData = [
         {
             coordinates: [
@@ -288,9 +276,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     ];
     
-    // ========================================
     // 7. DATA - LAMPPOSTS
-    // ========================================
     const lamppostData = [
         { id: "LP1", coordinates: [-1.24987506, 36.85738628], condition: "Not working", },
         { id: "LP2", coordinates: [-1.24977156, 36.85724965], condition: "Not working", },
@@ -328,9 +314,7 @@ document.addEventListener('DOMContentLoaded', function() {
         { id: "LP18", coordinates: [-1.25005127, 36.85724503], condition: "Working", }
     ];
     
-    // ========================================
     // 8. DATA - BENCHES
-    // ========================================
     const benchData = [
         { id: "Bench1", coordinates: [-1.24992720, 36.85724401], material: "Metal", condition: "Good", },
         { id: "Bench2", coordinates: [-1.25020047, 36.85717394], material: "Metal", condition: "Good", },
@@ -370,9 +354,7 @@ document.addEventListener('DOMContentLoaded', function() {
         { id: "Bench36", coordinates: [-1.24957267, 36.85598027], material: "Metal", condition: "Good", }
     ];
     
-    // ========================================
     // 9. DISPLAY BUILDINGS
-    // ========================================
     buildingData.forEach(building => {
         const polygon = L.polygon(building.coordinates, {
             color: '#95a5a6',
@@ -381,8 +363,7 @@ document.addEventListener('DOMContentLoaded', function() {
             fillColor: '#bdc3c7',
             fillOpacity: 0.15
         }).addTo(layers.buildings);
-        
-        // Create popup content with report button
+
         let roomsList = '';
         if (building.rooms && building.rooms.length > 0) {
             roomsList = `<p><strong>Rooms:</strong> ${building.rooms.join(', ')}</p>`;
@@ -407,7 +388,6 @@ document.addEventListener('DOMContentLoaded', function() {
         
         polygon.bindPopup(popupContent);
         
-        // Add to search index
         assetIndex[building.name.toUpperCase()] = {
             type: 'building',
             lat: building.coordinates[0][0],
@@ -428,9 +408,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
     
-    // ========================================
     // 10. DISPLAY FOOTPATHS
-    // ========================================
     if (typeof pathData !== 'undefined' && pathData.length > 0) {
         console.log('Adding paths:', pathData.length);
         
@@ -450,9 +428,7 @@ document.addEventListener('DOMContentLoaded', function() {
         console.log('No paths to add');
     }
     
-    // ========================================
     // 11. DISPLAY LAMPPOSTS
-    // ========================================
     if (typeof lamppostData !== 'undefined') {
         lamppostData.forEach(asset => {
             const marker = L.marker([asset.coordinates[0], asset.coordinates[1]], {
@@ -485,9 +461,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // ========================================
     // 12. DISPLAY BENCHES
-    // ========================================
     if (typeof benchData !== 'undefined') {
         benchData.forEach(asset => {
             const marker = L.marker([asset.coordinates[0], asset.coordinates[1]], {
@@ -520,9 +494,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // ========================================
     // 13. DIRECTION FUNCTIONALITY
-    // ========================================
     let userMarker = null;
     
     window.getDirections = function(lat, lng, id) {
@@ -586,11 +558,9 @@ document.addEventListener('DOMContentLoaded', function() {
         return R * c;
     }
     
-    // ========================================
     // 14. FILTER FUNCTIONALITY
-    // ========================================
     function filterAssets(filterType) {
-        // Hide all layers first
+        
         Object.values(layers).forEach(layer => {
             if (layer !== layers.direction) {
                 map.removeLayer(layer);
@@ -624,9 +594,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
     
-    // ========================================
     // 15. SEARCH FUNCTIONALITY
-    // ========================================
     function searchAsset() {
         const searchTerm = document.getElementById('searchInput').value.trim().toUpperCase();
         
@@ -964,9 +932,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     setTimeout(loadExistingReports, 1000);
     
-    // ========================================
     // 19. MANAGEMENT LOGIN
-    // ========================================
     let isManagementMode = false;
     
     window.promptForManagementCode = function() {
@@ -1071,10 +1037,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
     
-    // ========================================
     // 20. EVENT LISTENERS
-    // ========================================
-    
     // Filter buttons
     document.querySelectorAll('.filter-btn').forEach(btn => {
         btn.addEventListener('click', function() {
@@ -1109,6 +1072,53 @@ document.addEventListener('DOMContentLoaded', function() {
         setTimeout(() => {
             map.invalidateSize();
         }, 100);
+    });
+
+    // 21. SIDEBAR TOGGLE FUNCTIONALITY
+    // Get elements
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const closeBtn = document.getElementById('closeSidebar');
+
+    // Function to open sidebar
+    function openSidebar() {
+        if (sidebar) {
+            sidebar.classList.add('open');
+            if (menuToggle) menuToggle.style.display = 'none';
+        }
+    }
+
+    // Function to close sidebar
+    function closeSidebar() {
+        if (sidebar) {
+            sidebar.classList.remove('open');
+            if (menuToggle) menuToggle.style.display = 'flex';
+            
+            setTimeout(() => {
+                if (typeof map !== 'undefined') {
+                    map.invalidateSize(true);
+                }
+            }, 300);
+        }
+    }
+
+    // Event listeners
+    if (menuToggle) {
+        menuToggle.addEventListener('click', openSidebar);
+    }
+
+    if (closeBtn) {
+        closeBtn.addEventListener('click', closeSidebar);
+    }
+
+    // Close sidebar when clicking outside on mobile
+    document.addEventListener('click', function(event) {
+        const isMobile = window.innerWidth <= 480;
+        if (isMobile && sidebar && sidebar.classList.contains('open')) {
+            if (!sidebar.contains(event.target) && !menuToggle.contains(event.target)) {
+                closeSidebar();
+            }
+        }
     });
     
     console.log('Map initialized successfully!');

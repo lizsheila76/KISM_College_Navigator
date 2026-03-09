@@ -14,8 +14,14 @@
         </div>
     </header>
     
-    <div class="main-container">  <!-- ← ADD THIS OPENING TAG -->
-        <div class="sidebar">
+    <div class="main-container">
+        <button id="menuToggle" class="menu-toggle">☰</button>
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3>Menu</h3>
+                <button id="closeSidebar" class="close-btn">✕</button>
+            </div>
+            
             <div class="search-section">
                 <h3> Search Asset</h3>
                 <div class="search-box">
@@ -44,11 +50,10 @@
                 <button id="managementLoginBtn" class="location-btn" onclick="window.promptForManagementCode()">🔐 Management Login</button>
                 <button id="reportsDashboardBtn" class="location-btn" style="display:none;" onclick="window.openReportsDashboard()">📋 View Reports (0)</button>
             </div>
-        </div>  <!-- ← sidebar closes here -->
+        </div>
         
-        <div id="map"></div>  <!-- ← map INSIDE main-container -->
-        
-    </div> 
+        <div id="map"></div>
+    </div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
