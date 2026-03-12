@@ -1,30 +1,38 @@
 document.addEventListener('DOMContentLoaded', function() {
     
+    // ========================================
     // 1. MAP INITIALIZATION
-        const campusCenter = {
+    // ========================================
+    const campusCenter = {
         lat: -1.2501356060358255,
         lng: 36.8565147284929,
         zoom: 17
     };
-    
+
     const map = L.map('map', {
         center: [campusCenter.lat, campusCenter.lng],
-        zoom: 19,
-        maxZoom: 21,
+        zoom: 17,
+        maxZoom: 18,
         minZoom: 14
     });
-    
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        attribution: 'Tiles © Esri — Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
-        maxZoom: 21,
-        minZoom: 14
+
+    // OpenStreetMap base layer
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 18,
+        minZoom: 14,
+        noWrap: true
     }).addTo(map);
-    
+
     setTimeout(() => {
         map.invalidateSize(true);
     }, 200);
+
+    console.log('🗺️ Map initialized successfully');
     
+    // ========================================
     // 2. CUSTOM ICONS
+    // ========================================
     const icons = {
         lamppost: L.icon({
             iconUrl: 'images/lamppost.png',
@@ -43,19 +51,25 @@ document.addEventListener('DOMContentLoaded', function() {
         })
     };
     
+    // ========================================
     // 3. LAYER GROUPS
+    // ========================================
     const layers = {
         buildings: L.layerGroup().addTo(map),
         paths: L.layerGroup().addTo(map),
         lampposts: L.layerGroup().addTo(map),
         benches: L.layerGroup().addTo(map),
-        direction: L.layerGroup()  
+        direction: L.layerGroup().addTo(map)  // For route lines
     };
     
+    // ========================================
     // 4. SEARCH INDEX
+    // ========================================
     const assetIndex = {};
     
-    // 5. DATA - BUILDINGS
+    // ========================================
+    // 5. DATA - BUILDINGS (YOUR EXISTING DATA)
+    // ========================================
     const buildingData = [
         {
             name: "National Titling Centre",
@@ -178,7 +192,9 @@ document.addEventListener('DOMContentLoaded', function() {
         },
     ];
     
-    // 6. DATA - FOOTPATHS
+    // ========================================
+    // 6. DATA - FOOTPATHS (YOUR EXISTING DATA)
+    // ========================================
     const pathData = [
         {
             coordinates: [
@@ -276,7 +292,9 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     ];
     
-    // 7. DATA - LAMPPOSTS
+    // ========================================
+    // 7. DATA - LAMPPOSTS (YOUR EXISTING DATA)
+    // ========================================
     const lamppostData = [
         { id: "LP1", coordinates: [-1.24987506, 36.85738628], condition: "Not working", },
         { id: "LP2", coordinates: [-1.24977156, 36.85724965], condition: "Not working", },
@@ -314,7 +332,9 @@ document.addEventListener('DOMContentLoaded', function() {
         { id: "LP18", coordinates: [-1.25005127, 36.85724503], condition: "Working", }
     ];
     
-    // 8. DATA - BENCHES
+    // ========================================
+    // 8. DATA - BENCHES (YOUR EXISTING DATA)
+    // ========================================
     const benchData = [
         { id: "Bench1", coordinates: [-1.24992720, 36.85724401], material: "Metal", condition: "Good", },
         { id: "Bench2", coordinates: [-1.25020047, 36.85717394], material: "Metal", condition: "Good", },
@@ -354,7 +374,9 @@ document.addEventListener('DOMContentLoaded', function() {
         { id: "Bench36", coordinates: [-1.24957267, 36.85598027], material: "Metal", condition: "Good", }
     ];
     
+    // ========================================
     // 9. DISPLAY BUILDINGS
+    // ========================================
     buildingData.forEach(building => {
         const polygon = L.polygon(building.coordinates, {
             color: '#95a5a6',
@@ -376,8 +398,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 <p><strong>Type:</strong> ${building.type}</p>
                 ${roomsList}
                 <div style="display:flex; gap:5px; margin-top:10px;">
-                    <button class="direction-btn" onclick="window.getDirections(${building.coordinates[0][0]}, ${building.coordinates[0][1]}, '${building.name}')">
-                        📍 Directions
+                   <button class="direction-btn" onclick="openDirectionDialog(${building.coordinates[0][0]}, ${building.coordinates[0][1]}, '${building.name}')">
+                     Get Directions
                     </button>
                     <button class="report-btn" onclick="window.openReportForm('${building.id || building.name}', 'building', ${building.coordinates[0][0]}, ${building.coordinates[0][1]})">
                         ⚠️ Report
@@ -408,7 +430,9 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
     
+    // ========================================
     // 10. DISPLAY FOOTPATHS
+    // ========================================
     if (typeof pathData !== 'undefined' && pathData.length > 0) {
         console.log('Adding paths:', pathData.length);
         
@@ -416,19 +440,16 @@ document.addEventListener('DOMContentLoaded', function() {
             L.polyline(path.coordinates, {
                 color: '#cccccc',
                 weight: 2.5,
-                opacity: 0.7,
-                smoothFactor: 1,
-                lineCap: 'round',
-                lineJoin: 'round'
+                opacity: 0.7
             }).addTo(layers.paths);
         });
         
         console.log('✅ Paths added successfully!');
-    } else {
-        console.log('No paths to add');
     }
     
+    // ========================================
     // 11. DISPLAY LAMPPOSTS
+    // ========================================
     if (typeof lamppostData !== 'undefined') {
         lamppostData.forEach(asset => {
             const marker = L.marker([asset.coordinates[0], asset.coordinates[1]], {
@@ -440,8 +461,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     <h4>Lamppost ${asset.id}</h4>
                     <p><strong>Condition:</strong> ${asset.condition}</p>
                     <div style="display:flex; gap:5px; margin-top:10px;">
-                        <button class="direction-btn" onclick="window.getDirections(${asset.coordinates[0]}, ${asset.coordinates[1]}, '${asset.id}')">
-                            📍 Directions
+                        <button class="direction-btn" onclick="openDirectionDialog(${asset.coordinates[0]}, ${asset.coordinates[1]}, '${asset.id}')">
+                            Get Directions
                         </button>
                         <button class="report-btn" onclick="window.openReportForm('${asset.id}', 'lamppost', ${asset.coordinates[0]}, ${asset.coordinates[1]})">
                             ⚠️ Report
@@ -461,7 +482,9 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
+    // ========================================
     // 12. DISPLAY BENCHES
+    // ========================================
     if (typeof benchData !== 'undefined') {
         benchData.forEach(asset => {
             const marker = L.marker([asset.coordinates[0], asset.coordinates[1]], {
@@ -474,8 +497,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     <p><strong>Material:</strong> ${asset.material}</p>
                     <p><strong>Condition:</strong> ${asset.condition}</p>
                     <div style="display:flex; gap:5px; margin-top:10px;">
-                        <button class="direction-btn" onclick="window.getDirections(${asset.coordinates[0]}, ${asset.coordinates[1]}, '${asset.id}')">
-                            📍 Directions
+                        <button class="direction-btn" onclick="openDirectionDialog(${asset.coordinates[0]}, ${asset.coordinates[1]}, '${asset.id}')">
+                         Get Directions
                         </button>
                         <button class="report-btn" onclick="window.openReportForm('${asset.id}', 'bench', ${asset.coordinates[0]}, ${asset.coordinates[1]})">
                             ⚠️ Report
@@ -494,73 +517,10 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // 13. DIRECTION FUNCTIONALITY
-    let userMarker = null;
-    
-    window.getDirections = function(lat, lng, id) {
-        if (!navigator.geolocation) {
-            alert("Geolocation is not supported by your browser");
-            return;
-        }
-        
-        navigator.geolocation.getCurrentPosition(
-            function(position) {
-                const userLat = position.coords.latitude;
-                const userLng = position.coords.longitude;
-                
-                layers.direction.clearLayers();
-                
-                const line = L.polyline([[userLat, userLng], [lat, lng]], {
-                    color: '#e74c3c',
-                    weight: 3,
-                    dashArray: '5, 5'
-                }).addTo(layers.direction);
-                
-                if (userMarker) map.removeLayer(userMarker);
-                userMarker = L.marker([userLat, userLng], { icon: icons.user })
-                    .addTo(map)
-                    .bindPopup('You are here');
-                
-                const distance = calculateDistance(userLat, userLng, lat, lng);
-                
-                map.fitBounds([[userLat, userLng], [lat, lng]], { padding: [50, 50] });
-                
-                alert(` Distance to ${id}: ${distance.toFixed(1)} meterss`);
-                
-                const midLat = (userLat + lat) / 2;
-                const midLng = (userLng + lng) / 2;
-                L.marker([midLat, midLng], {
-                    icon: L.divIcon({
-                        className: 'distance-label',
-                        html: `${distance.toFixed(0)}m`,
-                        iconSize: [50, 20]
-                    })
-                }).addTo(layers.direction);
-            },
-            function(error) {
-                alert("Could not get your location: " + error.message);
-            }
-        );
-    };
-    
-    function calculateDistance(lat1, lon1, lat2, lon2) {
-        const R = 6371000;
-        const φ1 = lat1 * Math.PI / 180;
-        const φ2 = lat2 * Math.PI / 180;
-        const Δφ = (lat2 - lat1) * Math.PI / 180;
-        const Δλ = (lon2 - lon1) * Math.PI / 180;
-        
-        const a = Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
-            Math.cos(φ1) * Math.cos(φ2) *
-            Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
-        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-        
-        return R * c;
-    }
-    
-    // 14. FILTER FUNCTIONALITY
+    // ========================================
+    // 13. FILTER FUNCTIONALITY
+    // ========================================
     function filterAssets(filterType) {
-        
         Object.values(layers).forEach(layer => {
             if (layer !== layers.direction) {
                 map.removeLayer(layer);
@@ -594,7 +554,9 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
     
-    // 15. SEARCH FUNCTIONALITY
+    // ========================================
+    // 14. SEARCH FUNCTIONALITY
+    // ========================================
     function searchAsset() {
         const searchTerm = document.getElementById('searchInput').value.trim().toUpperCase();
         
@@ -608,7 +570,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (building.rooms) {
                 for (let room of building.rooms) {
                     if (room.toUpperCase() === searchTerm) {
-                        map.setView([building.coordinates[0][0], building.coordinates[0][1]], 19);
+                        map.setView([building.coordinates[0][0], building.coordinates[0][1]], 18);
                         L.popup()
                             .setLatLng([building.coordinates[0][0], building.coordinates[0][1]])
                             .setContent(`<b>${room}</b><br>Located in ${building.name}`)
@@ -623,7 +585,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const allAssets = [...(lamppostData || []), ...(benchData || [])];
         for (let asset of allAssets) {
             if (asset.id && asset.id.toUpperCase() === searchTerm) {
-                map.setView([asset.coordinates[0], asset.coordinates[1]], 19);
+                map.setView([asset.coordinates[0], asset.coordinates[1]], 18);
                 L.popup()
                     .setLatLng([asset.coordinates[0], asset.coordinates[1]])
                     .setContent(`<b>${asset.id}</b><br>Asset found`)
@@ -635,7 +597,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // PRIORITY 3: EXACT BUILDING MATCH
         for (let building of buildingData) {
             if (building.name.toUpperCase() === searchTerm) {
-                map.setView([building.coordinates[0][0], building.coordinates[0][1]], 18);
+                map.setView([building.coordinates[0][0], building.coordinates[0][1]], 17);
                 L.popup()
                     .setLatLng([building.coordinates[0][0], building.coordinates[0][1]])
                     .setContent(`<b>${building.name}</b><br>Building found`)
@@ -677,262 +639,78 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     // ========================================
-    // 16. LOCATION TOOLS
+    // 15. LOCATION TOOLS
     // ========================================
+    let userMarker = null;
+    
     function locateUser() {
         if (!navigator.geolocation) {
             alert("Geolocation is not supported by this browser.");
             return;
         }
         
-        console.log("Attempting to get location...");
-        
         navigator.geolocation.getCurrentPosition(
             function(position) {
                 const lat = position.coords.latitude;
                 const lng = position.coords.longitude;
-                const accuracy = position.coords.accuracy;
-                
-                console.log(`Location found: (${lat}, ${lng}) with accuracy of ${accuracy}m`);
                 
                 if (userMarker) map.removeLayer(userMarker);
-                if (window.userAccuracyCircle) map.removeLayer(window.userAccuracyCircle);
                 
-                userMarker = L.circleMarker([lat, lng], {
-                    radius: 6,
-                    color: '#3388ff',
-                    weight: 2,
-                    opacity: 1,
-                    fillColor: '#3388ff',
-                    fillOpacity: 0.4
-                }).addTo(map);
+                userMarker = L.marker([lat, lng], { icon: icons.user })
+                    .addTo(map)
+                    .bindPopup('You are here');
                 
-                window.userAccuracyCircle = L.circle([lat, lng], {
-                    radius: accuracy,
-                    color: '#3388ff',
-                    weight: 1,
-                    opacity: 0.5,
-                    fillColor: '#3388ff',
-                    fillOpacity: 0.1
-                }).addTo(map);
-                
-                if (accuracy > 50) {
-                    alert(`Location found, but accuracy is low (${accuracy.toFixed(1)}m). Try moving to an open area for better results.`);
-                }
-                
-                map.setView([lat, lng], 18);
+                map.setView([lat, lng], 17);
             },
             function(error) {
-                let message = "Location error: ";
-                switch (error.code) {
-                    case error.PERMISSION_DENIED:
-                        message += "You denied the request for geolocation.";
-                        break;
-                    case error.POSITION_UNAVAILABLE:
-                        message += "Location information is unavailable.";
-                        break;
-                    case error.TIMEOUT:
-                        message += "The request to get your location timed out.";
-                        break;
-                    default:
-                        message += "An unknown error occurred.";
-                        break;
-                }
-                alert(message);
-                console.error(message, error);
-            },
-            {
-                enableHighAccuracy: true,
-                timeout: 10000,
-                maximumAge: 0
+                alert("Location error: " + error.message);
             }
         );
     }
     
     // ========================================
-    // 17. RESET VIEW FUNCTION
+    // 16. RESET VIEW FUNCTION
     // ========================================
     function resetView() {
-        map.setView([campusCenter.lat, campusCenter.lng], 19);
+        map.setView([campusCenter.lat, campusCenter.lng], 17);
         layers.direction.clearLayers();
         if (userMarker) {
             map.removeLayer(userMarker);
             userMarker = null;
         }
-        if (window.userAccuracyCircle) {
-            map.removeLayer(window.userAccuracyCircle);
-            window.userAccuracyCircle = null;
-        }
         console.log('View reset to campus center');
     }
     
     // ========================================
-    // 18. REPORT FUNCTIONALITY
+    // 17. REPORT FUNCTIONALITY (SIMPLIFIED)
     // ========================================
-    
-    // Store reports in localStorage
     let reports = JSON.parse(localStorage.getItem('assetReports')) || [];
     
-    // Function to open report form
     window.openReportForm = function(assetId, assetType, lat, lng) {
-        const modalOverlay = document.createElement('div');
-        modalOverlay.className = 'modal-overlay';
-        modalOverlay.id = 'report-modal-overlay';
+        const name = prompt("Enter your name:");
+        if (!name) return;
         
-        const today = new Date().toISOString().split('T')[0];
-        
-        modalOverlay.innerHTML = `
-            <div class="report-modal">
-                <h3>⚠️ Report Issue: ${assetId}</h3>
-                <form id="report-form" onsubmit="event.preventDefault(); window.submitReport();">
-                    <input type="hidden" id="report-asset-id" value="${assetId}">
-                    <input type="hidden" id="report-asset-type" value="${assetType}">
-                    <input type="hidden" id="report-lat" value="${lat}">
-                    <input type="hidden" id="report-lng" value="${lng}">
-                    
-                    <div class="form-group">
-                        <label for="reporter-name">Your Name *</label>
-                        <input type="text" id="reporter-name" required placeholder="Enter your name">
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="issue-type">Issue Type *</label>
-                        <select id="issue-type" required>
-                            <option value="">Select issue type</option>
-                            <option value="Damaged/Broken">Damaged / Broken</option>
-                            <option value="Not Working">Not Working</option>
-                            <option value="Needs Maintenance">Needs Maintenance</option>
-                            <option value="Safety Hazard">Safety Hazard</option>
-                            <option value="Other">Other</option>
-                        </select>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="issue-description">Description *</label>
-                        <textarea id="issue-description" required placeholder="Describe the issue in detail..."></textarea>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="issue-date">Date Observed</label>
-                        <input type="date" id="issue-date" value="${today}">
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="reporter-email">Email (optional)</label>
-                        <input type="email" id="reporter-email" placeholder="For follow-up">
-                    </div>
-                    
-                    <div class="modal-actions">
-                        <button type="button" class="cancel-btn" onclick="window.closeReportForm()">Cancel</button>
-                        <button type="submit" class="submit-report-btn">Submit Report</button>
-                    </div>
-                </form>
-                <div id="report-status"></div>
-            </div>
-        `;
-        
-        document.body.appendChild(modalOverlay);
-    };
-    
-    window.closeReportForm = function() {
-        const overlay = document.getElementById('report-modal-overlay');
-        if (overlay) {
-            overlay.remove();
-        }
-    };
-    
-    window.submitReport = function() {
-        const assetId = document.getElementById('report-asset-id').value;
-        const assetType = document.getElementById('report-asset-type').value;
-        const lat = parseFloat(document.getElementById('report-lat').value);
-        const lng = parseFloat(document.getElementById('report-lng').value);
-        const reporterName = document.getElementById('reporter-name').value;
-        const issueType = document.getElementById('issue-type').value;
-        const description = document.getElementById('issue-description').value;
-        const issueDate = document.getElementById('issue-date').value;
-        const reporterEmail = document.getElementById('reporter-email').value;
-        
-        if (!reporterName || !issueType || !description) {
-            showReportStatus('Please fill all required fields', 'error');
-            return;
-        }
+        const issue = prompt("Describe the issue:");
+        if (!issue) return;
         
         const report = {
-            id: 'REP-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5),
+            id: 'REP-' + Date.now(),
             assetId: assetId,
             assetType: assetType,
-            location: { lat, lng },
-            reporterName: reporterName,
-            issueType: issueType,
-            description: description,
-            issueDate: issueDate,
-            reporterEmail: reporterEmail,
+            reporterName: name,
+            description: issue,
             status: 'pending',
             timestamp: new Date().toISOString()
         };
         
         reports.push(report);
-        
-        try {
-            localStorage.setItem('assetReports', JSON.stringify(reports));
-            
-            showReportStatus('Report submitted successfully!', 'success');
-            
-            addReportMarker(report);
-            
-            setTimeout(() => {
-                window.closeReportForm();
-            }, 2000);
-            
-            console.log('Report saved:', report);
-            
-        } catch (error) {
-            showReportStatus('Error saving report. Please try again.', 'error');
-            console.error('Error:', error);
-        }
+        localStorage.setItem('assetReports', JSON.stringify(reports));
+        alert("Report submitted!");
     };
     
-    function showReportStatus(message, type) {
-        const statusDiv = document.getElementById('report-status');
-        if (statusDiv) {
-            statusDiv.className = `report-status ${type}`;
-            statusDiv.textContent = message;
-        }
-    }
-    
-    function addReportMarker(report) {
-        const reportIcon = L.divIcon({
-            className: 'report-marker',
-            html: '⚠️',
-            iconSize: [24, 24]
-        });
-        
-        if (!window.reportsLayer) {
-            window.reportsLayer = L.layerGroup().addTo(map);
-        }
-        
-        L.marker([report.location.lat, report.location.lng], {
-            icon: reportIcon
-        }).addTo(window.reportsLayer).bindPopup(`
-            <b>⚠️ Issue Report</b><br>
-            Asset: ${report.assetId}<br>
-            Type: ${report.issueType}<br>
-            Reported by: ${report.reporterName}<br>
-            Status: ${report.status}<br>
-            <small>${new Date(report.timestamp).toLocaleString()}</small>
-        `);
-    }
-    
-    function loadExistingReports() {
-        reports.forEach(report => {
-            addReportMarker(report);
-        });
-        console.log(`Loaded ${reports.length} existing reports`);
-    }
-    
-    setTimeout(loadExistingReports, 1000);
-    
-    // 19. MANAGEMENT LOGIN
+    // ========================================
+    // 18. MANAGEMENT LOGIN
+    // ========================================
     let isManagementMode = false;
     
     window.promptForManagementCode = function() {
@@ -944,8 +722,8 @@ document.addEventListener('DOMContentLoaded', function() {
             const reportsBtn = document.getElementById('reportsDashboardBtn');
             if (reportsBtn) {
                 reportsBtn.style.display = 'block';
+                reportsBtn.innerHTML = `📋 View Reports (${reports.length})`;
             }
-            updateReportsCount();
         } else {
             alert("Incorrect code. Access denied.");
         }
@@ -953,92 +731,20 @@ document.addEventListener('DOMContentLoaded', function() {
     
     window.openReportsDashboard = function() {
         if (!isManagementMode) {
-            alert("You must be in management mode first. Click 'Management Login'.");
+            alert("You must be in management mode first.");
             return;
         }
         
-        reports = JSON.parse(localStorage.getItem('assetReports')) || [];
-        
-        let reportsHtml = '';
-        
-        if (reports.length === 0) {
-            reportsHtml = '<p style="text-align:center; padding:20px;">No reports yet.</p>';
-        } else {
-            reports.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-            
-            reports.forEach(report => {
-                const date = new Date(report.timestamp).toLocaleString();
-                reportsHtml += `
-                    <div style="border-bottom:1px solid #eee; padding:10px; margin-bottom:10px;">
-                        <div style="display:flex; justify-content:space-between;">
-                            <strong>${report.assetId} (${report.assetType})</strong>
-                            <span style="background:${report.status === 'pending' ? '#f39c12' : (report.status === 'resolved' ? '#27ae60' : '#3498db')}; color:white; padding:2px 8px; border-radius:12px; font-size:12px;">
-                                ${report.status}
-                            </span>
-                        </div>
-                        <p><strong>Issue:</strong> ${report.issueType}</p>
-                        <p><strong>Description:</strong> ${report.description}</p>
-                        <p><strong>Reported by:</strong> ${report.reporterName}</p>
-                        <p><small>${date}</small></p>
-                        <div style="margin-top:10px;">
-                            <button onclick="window.updateReportStatus('${report.id}', 'in-progress')" style="padding:3px 8px; margin-right:5px;">In Progress</button>
-                            <button onclick="window.updateReportStatus('${report.id}', 'resolved')" style="padding:3px 8px; background:#27ae60; color:white;">Resolved</button>
-                            <button onclick="window.zoomToReport(${report.location.lat}, ${report.location.lng})" style="padding:3px 8px;">📍 Zoom</button>
-                        </div>
-                    </div>
-                `;
-            });
-        }
-        
-        const dashboardModal = document.createElement('div');
-        dashboardModal.className = 'modal-overlay';
-        dashboardModal.id = 'dashboard-modal';
-        dashboardModal.innerHTML = `
-            <div class="report-modal" style="max-width:700px;">
-                <h3>📋 Asset Issue Reports</h3>
-                <div style="max-height:500px; overflow-y:auto;">
-                    ${reportsHtml}
-                </div>
-                <div style="margin-top:20px; text-align:right;">
-                    <button onclick="window.closeDashboard()" style="padding:8px 16px;">Close</button>
-                </div>
-            </div>
-        `;
-        
-        document.body.appendChild(dashboardModal);
+        let reportList = "Current Reports:\n";
+        reports.forEach((r, i) => {
+            reportList += `${i+1}. ${r.assetId} - ${r.status} - ${r.reporterName}\n`;
+        });
+        alert(reportList || "No reports");
     };
     
-    window.closeDashboard = function() {
-        const dashboard = document.getElementById('dashboard-modal');
-        if (dashboard) dashboard.remove();
-    };
-    
-    window.updateReportStatus = function(reportId, newStatus) {
-        const reportIndex = reports.findIndex(r => r.id === reportId);
-        if (reportIndex !== -1) {
-            reports[reportIndex].status = newStatus;
-            localStorage.setItem('assetReports', JSON.stringify(reports));
-            window.closeDashboard();
-            window.openReportsDashboard();
-            alert(`Report status updated to: ${newStatus}`);
-        }
-    };
-    
-    window.zoomToReport = function(lat, lng) {
-        map.setView([lat, lng], 19);
-        window.closeDashboard();
-    };
-    
-    function updateReportsCount() {
-        const btn = document.getElementById('reportsDashboardBtn');
-        if (btn) {
-            const count = reports.length;
-            btn.innerHTML = `📋 View Reports (${count})`;
-        }
-    }
-    
-    // 20. EVENT LISTENERS
-    // Filter buttons
+    // ========================================
+    // 19. EVENT LISTENERS
+    // ========================================
     document.querySelectorAll('.filter-btn').forEach(btn => {
         btn.addEventListener('click', function() {
             document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
@@ -1047,40 +753,29 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
     
-    // Search button
     document.getElementById('searchBtn').addEventListener('click', searchAsset);
     
-    // Search on Enter key
     document.getElementById('searchInput').addEventListener('keypress', function(e) {
         if (e.key === 'Enter') searchAsset();
     });
     
-    // Location button
     const locateBtn = document.getElementById('locateBtn');
-    if (locateBtn) {
-        locateBtn.addEventListener('click', locateUser);
-    }
+    if (locateBtn) locateBtn.addEventListener('click', locateUser);
     
-    // Reset view button
     const resetViewBtn = document.getElementById('resetViewBtn');
-    if (resetViewBtn) {
-        resetViewBtn.addEventListener('click', resetView);
-    }
+    if (resetViewBtn) resetViewBtn.addEventListener('click', resetView);
     
-    // Window resize handler
     window.addEventListener('resize', function() {
-        setTimeout(() => {
-            map.invalidateSize();
-        }, 100);
+        setTimeout(() => map.invalidateSize(), 100);
     });
 
-    // 21. SIDEBAR TOGGLE FUNCTIONALITY
-    // Get elements
+    // ========================================
+    // 20. SIDEBAR TOGGLE
+    // ========================================
     const menuToggle = document.getElementById('menuToggle');
     const sidebar = document.getElementById('sidebar');
     const closeBtn = document.getElementById('closeSidebar');
 
-    // Function to open sidebar
     function openSidebar() {
         if (sidebar) {
             sidebar.classList.add('open');
@@ -1088,39 +783,342 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Function to close sidebar
     function closeSidebar() {
         if (sidebar) {
             sidebar.classList.remove('open');
             if (menuToggle) menuToggle.style.display = 'flex';
-            
-            setTimeout(() => {
-                if (typeof map !== 'undefined') {
-                    map.invalidateSize(true);
-                }
-            }, 300);
+            setTimeout(() => map.invalidateSize(), 300);
         }
     }
 
-    // Event listeners
-    if (menuToggle) {
-        menuToggle.addEventListener('click', openSidebar);
-    }
+    if (menuToggle) menuToggle.addEventListener('click', openSidebar);
+    if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
 
-    if (closeBtn) {
-        closeBtn.addEventListener('click', closeSidebar);
-    }
+    // ========================================
+    // 21. DIRECTIONS WITH CANCEL OPTION
+    // ========================================
 
-    // Close sidebar when clicking outside on mobile
-    document.addEventListener('click', function(event) {
-        const isMobile = window.innerWidth <= 480;
-        if (isMobile && sidebar && sidebar.classList.contains('open')) {
-            if (!sidebar.contains(event.target) && !menuToggle.contains(event.target)) {
-                closeSidebar();
+    let startPoint = null;
+    let endPoint = null;
+
+    window.openDirectionDialog = function(destLat, destLng, destName) {
+        endPoint = { lat: destLat, lng: destLng, name: destName };
+        
+        const choice = prompt(
+            "Choose starting point:\n" +
+            "1 - Use my current location\n" +
+            "2 - Click on map\n" +
+            "3 - Cancel / Clear Route\n" +
+            "\nEnter 1, 2, or 3:"
+        );
+        
+        // Option 3: Cancel and clear route
+        if (choice === "3") {
+            if (layers.direction) {
+                layers.direction.clearLayers();
             }
+            startPoint = null;
+            endPoint = null;
+            
+            const panel = document.getElementById('directions-panel');
+            if (panel) panel.style.display = 'none';
+            
+            map.getContainer().style.cursor = '';
+            alert("✅ Route cleared");
+            return;
+        }
+        
+        if (choice === "1") {
+            if (!navigator.geolocation) {
+                alert("Geolocation not supported");
+                return;
+            }
+            
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    startPoint = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude
+                    };
+                    drawRoute();
+                },
+                function(error) {
+                    alert("Location error: " + error.message);
+                }
+            );
+            
+        } else if (choice === "2") {
+            alert("Click anywhere on the map to set your starting point");
+            map.getContainer().style.cursor = 'crosshair';
+            
+            map.once('click', function(e) {
+                map.getContainer().style.cursor = '';
+                startPoint = { lat: e.latlng.lat, lng: e.latlng.lng };
+                drawRoute();
+            });
+        }
+    };
+
+    function drawRoute() {
+        if (!startPoint || !endPoint) {
+            alert("Missing start or end point");
+            return;
+        }
+        
+        layers.direction.clearLayers();
+        
+        const distance = calculateDistance(
+            startPoint.lat, startPoint.lng,
+            endPoint.lat, endPoint.lng
+        );
+        
+        console.log("Drawing route from", startPoint, "to", endPoint);
+        
+        // Draw the line
+        L.polyline([
+            [startPoint.lat, startPoint.lng],
+            [endPoint.lat, endPoint.lng]
+        ], {
+            color: '#ff0000',
+            weight: 5,
+            opacity: 1
+        }).addTo(layers.direction);
+        
+        // Add start marker
+        L.marker([startPoint.lat, startPoint.lng]).addTo(layers.direction)
+            .bindPopup("Start");
+        
+        // Add end marker
+        L.marker([endPoint.lat, endPoint.lng]).addTo(layers.direction)
+            .bindPopup("Destination: " + endPoint.name);
+        
+        // Add distance label
+        const midLat = (startPoint.lat + endPoint.lat) / 2;
+        const midLng = (startPoint.lng + endPoint.lng) / 2;
+        
+        L.marker([midLat, midLng], {
+            icon: L.divIcon({
+                html: `<div style="background: white; padding: 5px 15px; border: 2px solid #ff0000; border-radius: 20px; font-weight: bold;">${Math.round(distance)}m</div>`,
+                iconSize: [80, 30]
+            })
+        }).addTo(layers.direction);
+        
+        // Zoom to route
+        map.fitBounds([
+            [startPoint.lat, startPoint.lng],
+            [endPoint.lat, endPoint.lng]
+        ], { padding: [50, 50], maxZoom: 18 });
+        
+        // Show directions panel
+        const panel = document.getElementById('directions-panel');
+        if (panel) {
+            const stepsDiv = document.getElementById('directions-steps');
+            const distanceSpan = document.getElementById('route-distance');
+            const timeSpan = document.getElementById('route-time');
+            
+            if (stepsDiv) {
+                const time = Math.round(distance / 1.4 / 60);
+                
+                stepsDiv.innerHTML = `
+                    <div style="padding: 12px; margin: 5px 0; background: #f8f9fa; border-left: 4px solid #ff0000; border-radius: 4px;">
+                        <p><strong>📍 From:</strong> Your selected point</p>
+                        <p><strong>🎯 To:</strong> ${endPoint.name}</p>
+                        <p><strong>📏 Distance:</strong> ${Math.round(distance)} meters</p>
+                        <p><strong>⏱️ Walking time:</strong> ${time} minute${time !== 1 ? 's' : ''}</p>
+                    </div>
+                `;
+                
+                if (distanceSpan) distanceSpan.textContent = Math.round(distance) + 'm';
+                if (timeSpan) timeSpan.textContent = time + ' min';
+            }
+            
+            panel.style.display = 'block';
+        }
+        
+        console.log("✅ Route drawn");
+    }
+
+    
+    // CLEAR ROUTE FUNCTION
+    window.clearRoute = function() {
+        
+        if (layers.direction) {
+            layers.direction.clearLayers();
+            console.log("🧹 Route layers cleared");
+        } else {
+            console.warn("⚠️ layers.direction not found");
+        }
+        
+        startPoint = null;
+        endPoint = null;
+        console.log("📍 Start and end points reset");
+        
+        const panel = document.getElementById('directions-panel');
+        if (panel) {
+            panel.style.display = 'none';
+            console.log("📋 Directions panel hidden");
+        }
+       
+        map.getContainer().style.cursor = '';
+        
+        const notification = document.createElement('div');
+        notification.style.position = 'fixed';
+        notification.style.bottom = '20px';
+        notification.style.right = '20px';
+        notification.style.background = '#e74c3c';
+        notification.style.color = 'white';
+        notification.style.padding = '10px 20px';
+        notification.style.borderRadius = '5px';
+        notification.style.zIndex = '3000';
+        notification.style.boxShadow = '0 2px 10px rgba(0,0,0,0.2)';
+        notification.style.fontWeight = 'bold';
+        notification.innerHTML = '🗑️ Route cleared';
+        document.body.appendChild(notification);
+        
+        // Remove the notification after 2 seconds
+        setTimeout(() => {
+            notification.remove();
+        }, 2000);
+        
+        console.log("✅ Route successfully cleared");
+    };
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        const clearBtn = document.getElementById('clearRouteBtn');
+        
+        if (clearBtn) {
+            clearBtn.addEventListener('click', function() {
+                window.clearRoute();  // Call the function
+            });
+            
+            console.log("✅ Clear route button initialized");
+        } else {
+            console.warn("⚠️ Clear route button not found in HTML");
         }
     });
-    
-    console.log('Map initialized successfully!');
+
+    document.addEventListener('keydown', function(e) {
+        // Check if the pressed key is Escape
+        if (e.key === 'Escape') {
+            console.log("⌨️ Escape key pressed - clearing route");
+            window.clearRoute();  // Call the same clear function
+        }
+    });
+
+    // ========================================
+    // 22. PATH ROUTING FUNCTIONS (OPTIONAL)
+    // ========================================
+
+    // Get all nodes from all paths
+    function getAllPathNodes() {
+        let nodes = [];
+        pathData.forEach(path => {
+            path.coordinates.forEach(coord => {
+                nodes.push({ lat: coord[0], lng: coord[1] });
+            });
+        });
+        return nodes;
+    }
+
+    // Find nearest node to any location
+    function getNearestNode(lat, lng) {
+        const nodes = getAllPathNodes();
+        let nearest = null;
+        let minDist = Infinity;
+
+        nodes.forEach(node => {
+            const d = calculateDistance(lat, lng, node.lat, node.lng);
+            if (d < minDist) {
+                minDist = d;
+                nearest = node;
+            }
+        });
+        return nearest;
+    }
+
+    // Path-based route function (optional)
+    function drawPathBasedRoute() {
+        if (!startPoint || !endPoint) return;
+        
+        layers.direction.clearLayers();
+        
+        const startNode = getNearestNode(startPoint.lat, startPoint.lng);
+        const endNode = getNearestNode(endPoint.lat, endPoint.lng);
+        
+        const distance = calculateDistance(
+            startPoint.lat, startPoint.lng,
+            endPoint.lat, endPoint.lng
+        );
+        
+        // Connect start to path
+        L.polyline([
+            [startPoint.lat, startPoint.lng],
+            [startNode.lat, startNode.lng]
+        ], { color: '#ff0000', weight: 5 }).addTo(layers.direction);
+        
+        // Follow footpaths
+        pathData.forEach(path => {
+            L.polyline(path.coordinates, {
+                color: '#ff0000',
+                weight: 4,
+                opacity: 0.6
+            }).addTo(layers.direction);
+        });
+        
+        // Connect path to destination
+        L.polyline([
+            [endNode.lat, endNode.lng],
+            [endPoint.lat, endPoint.lng]
+        ], { color: '#ff0000', weight: 5 }).addTo(layers.direction);
+        
+        // Start marker
+        L.marker([startPoint.lat, startPoint.lng])
+            .addTo(layers.direction)
+            .bindPopup("Start point");
+        
+        // Destination marker
+        L.marker([endPoint.lat, endPoint.lng])
+            .addTo(layers.direction)
+            .bindPopup("Destination: " + endPoint.name);
+        
+        // Distance label
+        const midLat = (startPoint.lat + endPoint.lat) / 2;
+        const midLng = (startPoint.lng + endPoint.lng) / 2;
+        
+        L.marker([midLat, midLng], {
+            icon: L.divIcon({
+                html: `<div style="background:white;padding:5px 15px;border:2px solid red;border-radius:20px;font-weight:bold">${Math.round(distance)} m</div>`,
+                iconSize: [80,30]
+            })
+        }).addTo(layers.direction);
+        
+        map.fitBounds([
+            [startPoint.lat, startPoint.lng],
+            [endPoint.lat, endPoint.lng]
+        ], { padding: [50,50], maxZoom:18 });
+    }
+
+    window.closeDirectionsPanel = function() {
+        const panel = document.getElementById('directions-panel');
+        if (panel) panel.style.display = 'none';
+    };
+
+    // Calculate distance function
+    function calculateDistance(lat1, lon1, lat2, lon2) {
+        const R = 6371000;
+        const φ1 = lat1 * Math.PI / 180;
+        const φ2 = lat2 * Math.PI / 180;
+        const Δφ = (lat2 - lat1) * Math.PI / 180;
+        const Δλ = (lon2 - lon1) * Math.PI / 180;
+        
+        const a = Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
+            Math.cos(φ1) * Math.cos(φ2) *
+            Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        
+        return R * c;
+    }
+
+    console.log('✅ Map initialized successfully with working directions');
     
 }); // End DOMContentLoaded

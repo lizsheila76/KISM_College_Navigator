@@ -16,6 +16,7 @@
     
     <div class="main-container">
         <button id="menuToggle" class="menu-toggle">☰</button>
+        
         <div class="sidebar" id="sidebar">
             <div class="sidebar-header">
                 <h3>Menu</h3>
@@ -43,6 +44,8 @@
             <div class="location-section">
                 <h3> Location Tools</h3>
                 <button id="locateBtn" class="location-btn"> Show My Location</button>
+                <button id="clearRouteBtn" class="location-btn" style="background: #e74c3c; color: white; font-weight: bold;">🗑️ Clear Route</button>
+                <button id="resetViewBtn" class="location-btn">🗺️ Reset View</button>
             </div>
             
             <div class="location-section">
@@ -53,6 +56,15 @@
         </div>
         
         <div id="map"></div>
+        
+        <!-- Directions Panel -->
+        <div id="directions-panel" style="display: none; position: absolute; top: 70px; right: 10px; width: 320px; background: rgba(255,255,255,0.95); padding: 15px; border-radius: 10px; box-shadow: 0px 4px 10px rgba(0,0,0,0.3); z-index: 2000; max-height: 400px; overflow-y: auto;">
+            <span onclick="closeDirectionsPanel()" style="float: right; cursor: pointer; font-size: 20px; font-weight: bold; color: #e74c3c;">&times;</span>
+            <h4 style="color: #2c3e50; margin-bottom: 10px; border-bottom: 2px solid #e74c3c; padding-bottom: 5px;">📍 Turn-by-Turn Directions</h4>
+            <p><strong>Distance:</strong> <span id="route-distance">0m</span></p>
+            <p><strong>Est. Time:</strong> <span id="route-time">0 min</span></p>
+            <div id="directions-steps" style="margin-top: 10px;"></div>
+        </div>
     </div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
