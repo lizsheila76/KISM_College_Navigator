@@ -1,8 +1,7 @@
 document.addEventListener('DOMContentLoaded', function() {
     
-    // ========================================
+    
     // 1. MAP INITIALIZATION
-    // ========================================
     const campusCenter = {
         lat: -1.2501356060358255,
         lng: 36.8565147284929,
@@ -12,15 +11,15 @@ document.addEventListener('DOMContentLoaded', function() {
     const map = L.map('map', {
         center: [campusCenter.lat, campusCenter.lng],
         zoom: 17,
-        maxZoom: 18,
-        minZoom: 14
+        maxZoom: 24,
+        minZoom: 8
     });
 
     // OpenStreetMap base layer
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap contributors',
-        maxZoom: 18,
-        minZoom: 14,
+        maxZoom: 24,
+        minZoom: 8,
         noWrap: true
     }).addTo(map);
 
@@ -28,11 +27,9 @@ document.addEventListener('DOMContentLoaded', function() {
         map.invalidateSize(true);
     }, 200);
 
-    console.log('🗺️ Map initialized successfully');
+    console.log(' Map initialized successfully');
     
-    // ========================================
     // 2. CUSTOM ICONS
-    // ========================================
     const icons = {
         lamppost: L.icon({
             iconUrl: 'images/lamppost.png',
@@ -51,25 +48,19 @@ document.addEventListener('DOMContentLoaded', function() {
         })
     };
     
-    // ========================================
     // 3. LAYER GROUPS
-    // ========================================
     const layers = {
         buildings: L.layerGroup().addTo(map),
         paths: L.layerGroup().addTo(map),
         lampposts: L.layerGroup().addTo(map),
         benches: L.layerGroup().addTo(map),
-        direction: L.layerGroup().addTo(map)  // For route lines
+        direction: L.layerGroup().addTo(map)  
     };
     
-    // ========================================
     // 4. SEARCH INDEX
-    // ========================================
     const assetIndex = {};
     
-    // ========================================
-    // 5. DATA - BUILDINGS (YOUR EXISTING DATA)
-    // ========================================
+    // 5. DATA - BUILDINGS
     const buildingData = [
         {
             name: "National Titling Centre",
@@ -192,9 +183,7 @@ document.addEventListener('DOMContentLoaded', function() {
         },
     ];
     
-    // ========================================
-    // 6. DATA - FOOTPATHS (YOUR EXISTING DATA)
-    // ========================================
+    // 6. DATA - FOOTPATHS 
     const pathData = [
         {
             coordinates: [
@@ -292,9 +281,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     ];
     
-    // ========================================
     // 7. DATA - LAMPPOSTS (YOUR EXISTING DATA)
-    // ========================================
     const lamppostData = [
         { id: "LP1", coordinates: [-1.24987506, 36.85738628], condition: "Not working", },
         { id: "LP2", coordinates: [-1.24977156, 36.85724965], condition: "Not working", },
@@ -332,9 +319,7 @@ document.addEventListener('DOMContentLoaded', function() {
         { id: "LP18", coordinates: [-1.25005127, 36.85724503], condition: "Working", }
     ];
     
-    // ========================================
     // 8. DATA - BENCHES (YOUR EXISTING DATA)
-    // ========================================
     const benchData = [
         { id: "Bench1", coordinates: [-1.24992720, 36.85724401], material: "Metal", condition: "Good", },
         { id: "Bench2", coordinates: [-1.25020047, 36.85717394], material: "Metal", condition: "Good", },
@@ -374,9 +359,7 @@ document.addEventListener('DOMContentLoaded', function() {
         { id: "Bench36", coordinates: [-1.24957267, 36.85598027], material: "Metal", condition: "Good", }
     ];
     
-    // ========================================
     // 9. DISPLAY BUILDINGS
-    // ========================================
     buildingData.forEach(building => {
         const polygon = L.polygon(building.coordinates, {
             color: '#95a5a6',
@@ -402,7 +385,7 @@ document.addEventListener('DOMContentLoaded', function() {
                      Get Directions
                     </button>
                     <button class="report-btn" onclick="window.openReportForm('${building.id || building.name}', 'building', ${building.coordinates[0][0]}, ${building.coordinates[0][1]})">
-                        ⚠️ Report
+                        Report
                     </button>
                 </div>
             </div>
@@ -430,9 +413,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
     
-    // ========================================
-    // 10. DISPLAY FOOTPATHS
-    // ========================================
+    // 10. FOOTPATHS
     if (typeof pathData !== 'undefined' && pathData.length > 0) {
         console.log('Adding paths:', pathData.length);
         
@@ -447,9 +428,7 @@ document.addEventListener('DOMContentLoaded', function() {
         console.log('✅ Paths added successfully!');
     }
     
-    // ========================================
-    // 11. DISPLAY LAMPPOSTS
-    // ========================================
+    // 11. LAMPPOSTS
     if (typeof lamppostData !== 'undefined') {
         lamppostData.forEach(asset => {
             const marker = L.marker([asset.coordinates[0], asset.coordinates[1]], {
@@ -465,7 +444,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             Get Directions
                         </button>
                         <button class="report-btn" onclick="window.openReportForm('${asset.id}', 'lamppost', ${asset.coordinates[0]}, ${asset.coordinates[1]})">
-                            ⚠️ Report
+                             Report
                         </button>
                     </div>
                 </div>
@@ -482,9 +461,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // ========================================
     // 12. DISPLAY BENCHES
-    // ========================================
     if (typeof benchData !== 'undefined') {
         benchData.forEach(asset => {
             const marker = L.marker([asset.coordinates[0], asset.coordinates[1]], {
@@ -501,7 +478,7 @@ document.addEventListener('DOMContentLoaded', function() {
                          Get Directions
                         </button>
                         <button class="report-btn" onclick="window.openReportForm('${asset.id}', 'bench', ${asset.coordinates[0]}, ${asset.coordinates[1]})">
-                            ⚠️ Report
+                             Report
                         </button>
                     </div>
                 </div>
@@ -517,9 +494,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // ========================================
     // 13. FILTER FUNCTIONALITY
-    // ========================================
     function filterAssets(filterType) {
         Object.values(layers).forEach(layer => {
             if (layer !== layers.direction) {
@@ -554,9 +529,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
     
-    // ========================================
     // 14. SEARCH FUNCTIONALITY
-    // ========================================
     function searchAsset() {
         const searchTerm = document.getElementById('searchInput').value.trim().toUpperCase();
         
@@ -594,7 +567,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
         
-        // PRIORITY 3: EXACT BUILDING MATCH
+        // PRIORITY 3: BUILDING MATCH
         for (let building of buildingData) {
             if (building.name.toUpperCase() === searchTerm) {
                 map.setView([building.coordinates[0][0], building.coordinates[0][1]], 17);
@@ -638,9 +611,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
     
-    // ========================================
     // 15. LOCATION TOOLS
-    // ========================================
     let userMarker = null;
     
     function locateUser() {
@@ -668,9 +639,7 @@ document.addEventListener('DOMContentLoaded', function() {
         );
     }
     
-    // ========================================
     // 16. RESET VIEW FUNCTION
-    // ========================================
     function resetView() {
         map.setView([campusCenter.lat, campusCenter.lng], 17);
         layers.direction.clearLayers();
@@ -681,9 +650,7 @@ document.addEventListener('DOMContentLoaded', function() {
         console.log('View reset to campus center');
     }
     
-    // ========================================
-    // 17. REPORT FUNCTIONALITY (SIMPLIFIED)
-    // ========================================
+    // 17. REPORT FUNCTIONALITY 
     let reports = JSON.parse(localStorage.getItem('assetReports')) || [];
     
     window.openReportForm = function(assetId, assetType, lat, lng) {
@@ -708,9 +675,7 @@ document.addEventListener('DOMContentLoaded', function() {
         alert("Report submitted!");
     };
     
-    // ========================================
     // 18. MANAGEMENT LOGIN
-    // ========================================
     let isManagementMode = false;
     
     window.promptForManagementCode = function() {
@@ -742,9 +707,7 @@ document.addEventListener('DOMContentLoaded', function() {
         alert(reportList || "No reports");
     };
     
-    // ========================================
     // 19. EVENT LISTENERS
-    // ========================================
     document.querySelectorAll('.filter-btn').forEach(btn => {
         btn.addEventListener('click', function() {
             document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
@@ -769,9 +732,7 @@ document.addEventListener('DOMContentLoaded', function() {
         setTimeout(() => map.invalidateSize(), 100);
     });
 
-    // ========================================
     // 20. SIDEBAR TOGGLE
-    // ========================================
     const menuToggle = document.getElementById('menuToggle');
     const sidebar = document.getElementById('sidebar');
     const closeBtn = document.getElementById('closeSidebar');
@@ -794,10 +755,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (menuToggle) menuToggle.addEventListener('click', openSidebar);
     if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
 
-    // ========================================
     // 21. DIRECTIONS WITH CANCEL OPTION
-    // ========================================
-
     let startPoint = null;
     let endPoint = null;
 
@@ -879,7 +837,7 @@ document.addEventListener('DOMContentLoaded', function() {
             [startPoint.lat, startPoint.lng],
             [endPoint.lat, endPoint.lng]
         ], {
-            color: '#ff0000',
+            color: '#0011ff',
             weight: 5,
             opacity: 1
         }).addTo(layers.direction);
@@ -920,11 +878,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 const time = Math.round(distance / 1.4 / 60);
                 
                 stepsDiv.innerHTML = `
-                    <div style="padding: 12px; margin: 5px 0; background: #f8f9fa; border-left: 4px solid #ff0000; border-radius: 4px;">
-                        <p><strong>📍 From:</strong> Your selected point</p>
-                        <p><strong>🎯 To:</strong> ${endPoint.name}</p>
-                        <p><strong>📏 Distance:</strong> ${Math.round(distance)} meters</p>
-                        <p><strong>⏱️ Walking time:</strong> ${time} minute${time !== 1 ? 's' : ''}</p>
+                    <div style="padding: 12px; margin: 5px 0; background: #f8f9fa; border-left: 4px solid #332727; border-radius: 4px;">
+                        <p><strong> From:</strong> Your selected point</p>
+                        <p><strong> To:</strong> ${endPoint.name}</p>
+                        <p><strong> Distance:</strong> ${Math.round(distance)} meters</p>
+                        <p><strong> Walking time:</strong> ${time} minute${time !== 1 ? 's' : ''}</p>
                     </div>
                 `;
                 
@@ -938,7 +896,6 @@ document.addEventListener('DOMContentLoaded', function() {
         console.log("✅ Route drawn");
     }
 
-    
     // CLEAR ROUTE FUNCTION
     window.clearRoute = function() {
         
@@ -946,17 +903,17 @@ document.addEventListener('DOMContentLoaded', function() {
             layers.direction.clearLayers();
             console.log("🧹 Route layers cleared");
         } else {
-            console.warn("⚠️ layers.direction not found");
+            console.warn(" layers.direction not found");
         }
         
         startPoint = null;
         endPoint = null;
-        console.log("📍 Start and end points reset");
+        console.log(" Start and end points reset");
         
         const panel = document.getElementById('directions-panel');
         if (panel) {
             panel.style.display = 'none';
-            console.log("📋 Directions panel hidden");
+            console.log(" Directions panel hidden");
         }
        
         map.getContainer().style.cursor = '';
@@ -972,7 +929,7 @@ document.addEventListener('DOMContentLoaded', function() {
         notification.style.zIndex = '3000';
         notification.style.boxShadow = '0 2px 10px rgba(0,0,0,0.2)';
         notification.style.fontWeight = 'bold';
-        notification.innerHTML = '🗑️ Route cleared';
+        notification.innerHTML = ' Route cleared';
         document.body.appendChild(notification);
         
         // Remove the notification after 2 seconds
@@ -993,23 +950,19 @@ document.addEventListener('DOMContentLoaded', function() {
             
             console.log("✅ Clear route button initialized");
         } else {
-            console.warn("⚠️ Clear route button not found in HTML");
+            console.warn(" Clear route button not found in HTML");
         }
     });
 
     document.addEventListener('keydown', function(e) {
-        // Check if the pressed key is Escape
         if (e.key === 'Escape') {
-            console.log("⌨️ Escape key pressed - clearing route");
-            window.clearRoute();  // Call the same clear function
+            console.log(" Escape key pressed - clearing route");
+            window.clearRoute(); 
         }
     });
 
-    // ========================================
     // 22. PATH ROUTING FUNCTIONS (OPTIONAL)
-    // ========================================
-
-    // Get all nodes from all paths
+   
     function getAllPathNodes() {
         let nodes = [];
         pathData.forEach(path => {
@@ -1019,7 +972,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         return nodes;
     }
-
     // Find nearest node to any location
     function getNearestNode(lat, lng) {
         const nodes = getAllPathNodes();
@@ -1035,7 +987,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         return nearest;
     }
-
     // Path-based route function (optional)
     function drawPathBasedRoute() {
         if (!startPoint || !endPoint) return;
@@ -1121,4 +1072,4 @@ document.addEventListener('DOMContentLoaded', function() {
 
     console.log('✅ Map initialized successfully with working directions');
     
-}); // End DOMContentLoaded
+}); // End DOMContent
